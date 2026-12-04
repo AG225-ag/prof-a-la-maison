@@ -1,4 +1,4 @@
-const KEY="prof-maison-v1";const fresh=()=>({profile:{grade:""},goal:3,subjects:[],selectedLessonId:null});let state=load(),page="home",lessonSubjectId=null,editingSubjectId=null,timer;const $=(s,r=document)=>r.querySelector(s),pageEl=$("#page");
+const KEY="prof-maison-v1";const fresh=()=>({profile:{grade:"",track:""},goal:3,subjects:[],selectedLessonId:null});let state=load(),page="home",lessonSubjectId=null,editingSubjectId=null,timer;const $=(s,r=document)=>r.querySelector(s),pageEl=$("#page");
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||"null");return x&&Array.isArray(x.subjects)?{...fresh(),...x,profile:{...fresh().profile,...x.profile}}:fresh()}catch{return fresh()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{toast("La sauvegarde locale a échoué. Vérifie l’espace disponible dans ton navigateur.")}}
 function id(){return crypto.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`}
@@ -10,7 +10,7 @@ function findLesson(key){for(const subject of state.subjects){const lesson=(subj
 function reviewed(){const since=Date.now()-7*86400000;return lessons().filter(x=>x.reviewedAt&&Date.now()-new Date(x.reviewedAt).getTime()<7*86400000).length}
 function date(v){return v?new Intl.DateTimeFormat("fr-FR",{day:"numeric",month:"short"}).format(new Date(v)):"Pas encore révisée"}
 function header(text){$("#pageTitle").textContent=text}
-function side(){$("#subjectCount").textContent=state.subjects.length;$("#sideSubjects").innerHTML=state.subjects.slice(0,8).map((s,i)=>`<button class="side-subject" data-view="subjects"><span class="subject-dot d${i%5}"></span>${esc(s.name)}</button>`).join("");$("#gradeLabel").textContent=state.profile.grade||"Niveau à préciser";$("#avatar").textContent=state.profile.grade?.charAt(0)||"É"}
+function side(){$("#subjectCount").textContent=state.subjects.length;$("#sideSubjects").innerHTML=state.subjects.slice(0,8).map((s,i)=>`<button class="side-subject" data-view="subjects"><span class="subject-dot d${i%5}"></span>${esc(s.name)}</button>`).join("");$("#gradeLabel").textContent=[state.profile.grade,state.profile.track].filter(Boolean).join(" · ")||"Niveau à préciser";$("#avatar").textContent=state.profile.grade?.charAt(0)||"É"}
 function setPage(v){page=v;document.querySelectorAll(".nav-link").forEach(x=>x.classList.toggle("active",x.dataset.view===v));render()}
 function card(s,i){const ls=s.lessons||[];return `<article class="subject-card"><div class="subject-card-top"><span class="subject-chip">${ls.length} leçon${ls.length===1?"":"s"}</span><button class="small-icon" data-action="edit-subject" data-id="${esc(s.id)}" aria-label="Renommer ${esc(s.name)}">···</button></div><h3>${esc(s.name)}</h3><div class="subject-meta">Matière ${i+1}</div><div class="lesson-mini-list">${ls.slice(0,3).map(l=>`<button class="lesson-mini" data-action="open-lesson" data-id="${esc(l.id)}"><span class="lesson-bullet"></span><span>${esc(l.title)}</span><span>→</span></button>`).join("")}<button class="text-link" data-action="add-lesson" data-id="${esc(s.id)}">+ Ajouter un titre de leçon</button></div></article>`}
 function render(){side();if(page==="lesson")return lessonView();if(page==="subjects")return subjectView();if(page==="goals")return goalsView();homeView()}
@@ -28,7 +28,7 @@ function saveProfile(e){e.preventDefault();state.profile.grade=$("#gradeSelect")
 function markDone(key){const f=findLesson(key);if(!f)return;const l=f.lesson;if(l.status==="done"){l.status="learning";l.reviewedAt=null;toast("Leçon remise dans les révisions.")}else{l.status="done";l.reviewedAt=new Date().toISOString();toast("Bravo ! Leçon marquée comprise.")}save();render()}
 function deleteLesson(key){const f=findLesson(key);if(!f||!confirm(`Supprimer « ${f.lesson.title} » et sa conversation ?`))return;f.subject.lessons=f.subject.lessons.filter(x=>x.id!==key);if(state.selectedLessonId===key)page="subjects";save();render();toast("Leçon supprimée.")}
 function deleteSubject(key){const s=state.subjects.find(x=>x.id===key);if(!s||!confirm(`Supprimer « ${s.name} », ses leçons et conversations ?`))return;if((s.lessons||[]).some(x=>x.id===state.selectedLessonId))page="subjects";state.subjects=state.subjects.filter(x=>x.id!==key);save();render();toast("Matière supprimée.")}
-async function ask(mode,text=""){const f=findLesson(state.selectedLessonId);if(!f)return;const{s,l}=f;l.messages||=[];if(mode==="chat"&&text.trim())l.messages.push({role:"user",text:text.trim(),at:new Date().toISOString()});save();lessonView();const box=$("#messages"),bubble=document.createElement("div");bubble.className="message";bubble.id="typing";bubble.innerHTML='<div class="message-badge">✦</div><div class="message-body">Je prépare une explication <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>';box?.append(bubble);if(box)box.scrollTop=box.scrollHeight;const history=l.messages.slice(-12).map(m=>({role:m.role,content:m.text}));try{const r=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:s.name,lesson:l.title,grade:state.profile.grade,mode,text,history})});const data=await r.json();if(!r.ok)throw Error(data.error||"Le tuteur est momentanément indisponible.");l.messages.push({role:"assistant",text:data.answer,at:new Date().toISOString()});if(l.status==="new")l.status="learning";save();lessonView()}catch(err){if(mode==="chat"&&l.messages.at(-1)?.role==="user")l.messages.pop();save();lessonView();if(mode==="chat")$("#chatInput").value=text;toast(err.message||"Vérifie ta connexion puis réessaie.")}}
+async function ask(mode,text=""){const f=findLesson(state.selectedLessonId);if(!f)return;const{s,l}=f;l.messages||=[];if(mode==="chat"&&text.trim())l.messages.push({role:"user",text:text.trim(),at:new Date().toISOString()});save();lessonView();const box=$("#messages"),bubble=document.createElement("div");bubble.className="message";bubble.id="typing";bubble.innerHTML='<div class="message-badge">✦</div><div class="message-body">Je prépare une explication <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>';box?.append(bubble);if(box)box.scrollTop=box.scrollHeight;const history=l.messages.slice(-12).map(m=>({role:m.role,content:m.text}));try{const r=await fetch("/api/tutor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({subject:s.name,lesson:l.title,grade:state.profile.grade,track:state.profile.track,mode,text,history})});const data=await r.json();if(!r.ok)throw Error(data.error||"Le tuteur est momentanément indisponible.");l.messages.push({role:"assistant",text:data.answer,at:new Date().toISOString()});if(l.status==="new")l.status="learning";save();lessonView()}catch(err){if(mode==="chat"&&l.messages.at(-1)?.role==="user")l.messages.pop();save();lessonView();if(mode==="chat")$("#chatInput").value=text;toast(err.message||"Vérifie ta connexion puis réessaie.")}}
 document.addEventListener("click",e=>{const v=e.target.closest("[data-view]");if(v){setPage(v.dataset.view);return}const mode=e.target.closest("[data-mode]");if(mode){ask(mode.dataset.mode);return}const b=e.target.closest("[data-action]");if(!b)return;const key=b.dataset.id;switch(b.dataset.action){case"new-subject":subjectDialog();break;case"profile":profileDialog();break;case"edit-subject":subjectDialog(state.subjects.find(x=>x.id===key));break;case"add-lesson":lessonDialog(state.subjects.find(x=>x.id===key));break;case"open-lesson":state.selectedLessonId=key;save();page="lesson";render();break;case"mark-done":markDone(key);break;case"delete-lesson":deleteLesson(key);break;case"delete-subject":deleteSubject(key);break;case"edit-lesson":{const f=findLesson(key);if(!f)break;const title=prompt("Nouveau titre de la leçon :",f.lesson.title);if(title?.trim()){f.lesson.title=title.trim().slice(0,120);save();render();toast("Titre modifié.")}break}case"clear-chat":{const f=findLesson(key);if(f&&confirm("Effacer toute cette conversation ?")){f.lesson.messages=[];save();render();toast("Conversation effacée.")}break}}});
 $("#subjectForm").addEventListener("submit",saveSubject);$("#lessonForm").addEventListener("submit",saveLesson);$("#profileForm").addEventListener("submit",saveProfile);
 document.addEventListener("submit",e=>{if(e.target.id==="chatForm"){e.preventDefault();const input=$("#chatInput"),text=input.value.trim();if(text){input.value="";ask("chat",text)}}});
@@ -42,3 +42,274 @@ render();
 
 
 
+
+
+let chatImageFile = null;
+let programImageFile = null;
+let chatBusy = false;
+
+function imageToDataUrl(file) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      if (!file || !file.type.startsWith("image/")) throw new Error("Choisis un fichier image.");
+      if (file.size > 25 * 1024 * 1024) throw new Error("Cette image dépasse 25 Mo. Choisis une photo moins volumineuse.");
+      if (!window.createImageBitmap) throw new Error("Ce navigateur ne peut pas préparer la photo. Essaie un navigateur plus récent.");
+      const bitmap = await createImageBitmap(file);
+      const limit = 1800;
+      const scale = Math.min(1, limit / bitmap.width, limit / bitmap.height);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d", { alpha: false });
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      let blob = await new Promise((done) => canvas.toBlob(done, "image/jpeg", 0.82));
+      if (blob && blob.size > 2_800_000) {
+        const smaller = document.createElement("canvas");
+        const scale2 = Math.min(1, 1400 / canvas.width, 1400 / canvas.height);
+        smaller.width = Math.max(1, Math.round(canvas.width * scale2));
+        smaller.height = Math.max(1, Math.round(canvas.height * scale2));
+        smaller.getContext("2d", { alpha: false }).drawImage(canvas, 0, 0, smaller.width, smaller.height);
+        blob = await new Promise((done) => smaller.toBlob(done, "image/jpeg", 0.72));
+      }
+      if (!blob || blob.size > 3_000_000) throw new Error("La photo reste trop volumineuse après compression. Essaie une image plus petite.");
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("La photo n’a pas pu être lue par ce navigateur."));
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(blob);
+    } catch (error) { reject(error); }
+  });
+}
+
+function createProgramDialog() {
+  if ($("#programDialog")) return $("#programDialog");
+  const dialog = document.createElement("dialog");
+  dialog.id = "programDialog";
+  dialog.className = "modal program-modal";
+  dialog.innerHTML = `<div class="program-modal-content"><div class="modal-top"><span class="modal-kicker">IMPORTER TON PROGRAMME</span><button type="button" class="close-button" data-action="close-program" aria-label="Fermer">×</button></div><h2>Photographie ton programme</h2><p class="modal-intro">Je repère les matières et les titres visibles. Vérifie et corrige les propositions avant de les ajouter.</p><div class="attachment-tools program-photo-actions"><label class="attachment-choice">▧ Choisir une image<input id="programFile" class="attachment-file-input" type="file" accept="image/*"></label><label class="attachment-choice">◎ Prendre une photo<input id="programCamera" class="attachment-file-input" type="file" accept="image/*" capture="environment"></label></div><p id="programFileName" class="attachment-status">Aucune photo choisie.</p><div class="modal-note privacy-warning"><span>!</span>La photo sera envoyée au service IA et conservée dans le stockage privé du projet. Elle n’est pas publique, mais ne peut pas être supprimée automatiquement. Évite les documents avec des informations personnelles.</div><button type="button" id="analyzeProgramButton" class="button button-primary" data-action="analyze-program">Lire la photo <span>→</span></button><div id="programResults" class="program-results" hidden></div></div>`;
+  document.body.append(dialog);
+  return dialog;
+}
+function openProgramDialog() {
+  const dialog = createProgramDialog();
+  programImageFile = null;
+  $("#programFileName").textContent = "Aucune photo choisie.";
+  $("#programResults").hidden = true;
+  $("#programResults").innerHTML = "";
+  $("#programFile").value = "";
+  $("#programCamera").value = "";
+  $("#analyzeProgramButton").hidden = false;
+  dialog.showModal();
+}
+function closeProgramDialog() {
+  const dialog = $("#programDialog");
+  if (dialog?.open) dialog.close();
+  programImageFile = null;
+}
+function refreshChatImageStatus() {
+  const label = $("#chatImageStatus");
+  if (label) label.textContent = chatImageFile ? `Photo jointe : ${chatImageFile.name}` : "Aucune photo jointe.";
+  const remove = $("#removeChatImage");
+  if (remove) remove.hidden = !chatImageFile;
+}
+function installChatAttachmentControl() {
+  const form = $("#chatForm");
+  if (!form || $("#chatImageControls", form)) return;
+  $("#chatInput", form)?.removeAttribute("required");
+  const controls = document.createElement("div");
+  controls.id = "chatImageControls";
+  controls.className = "attachment-tools chat-attachment-tools";
+  controls.innerHTML = `<label class="attachment-choice">▧ Joindre une image<input id="chatImageFile" class="attachment-file-input" type="file" accept="image/*"></label><label class="attachment-choice">◎ Prendre une photo<input id="chatCameraFile" class="attachment-file-input" type="file" accept="image/*" capture="environment"></label><span id="chatImageStatus" class="attachment-status">Aucune photo jointe.</span><button type="button" id="removeChatImage" class="text-link remove-attachment" hidden>Retirer</button><span class="attachment-disclosure">La photo sera envoyée au service IA, puis conservée dans le stockage privé du projet. Elle n’est pas publique et ne peut pas être supprimée automatiquement. Évite les informations personnelles.</span>`;
+  form.insertBefore(controls, form.firstChild);
+  refreshChatImageStatus();
+}
+function showProgramSuggestions(subjects) {
+  const results = $("#programResults");
+  results.hidden = false;
+  if (!subjects.length) {
+    results.innerHTML = `<p class="goal-empty">Aucun titre n’a été détecté. Essaie une photo plus nette ou ajoute les titres à la main.</p>`;
+    return;
+  }
+  results.innerHTML = `<p class="program-review-note">Vérifie les noms. Décoche ce qui n’est pas correct.</p>${subjects.map((subject, i) => `<article class="program-import-subject" data-program-subject="${i}"><label class="program-subject-toggle"><input type="checkbox" class="program-subject-check" checked> Importer cette matière</label><input class="text-input program-subject-name" maxlength="60" aria-label="Nom de la matière" value="${esc(subject.name)}">${subject.lessons.map((lesson, j) => `<div class="program-lesson-row"><input type="checkbox" class="program-lesson-check" checked aria-label="Importer le titre de leçon"><input class="text-input program-lesson-title" maxlength="120" aria-label="Titre de la leçon" value="${esc(lesson)}"></div>`).join("")}</article>`).join("")}<button type="button" class="button button-primary" data-action="add-program-items">Ajouter les éléments cochés <span>→</span></button>`;
+}
+async function analyzeProgramPhoto() {
+  if (!programImageFile) return toast("Choisis ou prends d’abord une photo de ton programme.");
+  const button = $("#analyzeProgramButton");
+  button.disabled = true;
+  button.textContent = "Lecture de la photo…";
+  try {
+    const imageFile = programImageFile;
+    $("#programFile").value = "";
+    $("#programCamera").value = "";
+    const imageData = await imageToDataUrl(imageFile);
+    const response = await fetch("/api/import-program", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imageData }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "La photo n’a pas pu être lue.");
+    showProgramSuggestions(data.subjects || []);
+    button.hidden = true;
+    if (data.message) toast(data.message);
+  } catch (error) { toast(error.message || "La photo n’a pas pu être lue. Réessaie."); }
+  finally { button.disabled = false; if (!button.hidden) button.innerHTML = "Lire la photo <span>→</span>"; }
+}
+function addProgramItems() {
+  const cards = [...document.querySelectorAll(".program-import-subject")];
+  let subjectCount = 0, lessonCount = 0;
+  const normalize = (value) => value.trim().toLocaleLowerCase("fr-FR");
+  for (const card of cards) {
+    if (!$(".program-subject-check", card)?.checked) continue;
+    const name = $(".program-subject-name", card)?.value.trim();
+    if (!name) continue;
+    let subject = state.subjects.find((item) => normalize(item.name) === normalize(name));
+    if (!subject) { subject = { id: id(), name: name.slice(0, 60), lessons: [] }; state.subjects.push(subject); subjectCount++; }
+    subject.lessons ||= [];
+    for (const row of card.querySelectorAll(".program-lesson-row")) {
+      if (!$(".program-lesson-check", row)?.checked) continue;
+      const title = $(".program-lesson-title", row)?.value.trim();
+      if (!title || subject.lessons.some((item) => normalize(item.title) === normalize(title))) continue;
+      subject.lessons.push({ id: id(), title: title.slice(0, 120), status: "new", messages: [] });
+      lessonCount++;
+    }
+  }
+  if (!subjectCount && !lessonCount) return toast("Aucun élément coché à ajouter.");
+  save();
+  closeProgramDialog();
+  page = "subjects";
+  render();
+  toast(`${subjectCount} matière${subjectCount === 1 ? "" : "s"} et ${lessonCount} leçon${lessonCount === 1 ? "" : "s"} ajoutée${lessonCount === 1 ? "" : "s"}.`);
+}
+async function askWithImage(text, file) {
+  if (chatBusy) return;
+  const f = findLesson(state.selectedLessonId);
+  if (!f) return;
+  chatBusy = true;
+  const { s, l } = f;
+  l.messages ||= [];
+  const prompt = text.trim() || "Regarde cette photo et aide-moi à comprendre ce qu’elle montre.";
+  const userMessage = { role: "user", text: `📷 Image jointe${text.trim() ? ` — ${text.trim()}` : ""}`, at: new Date().toISOString() };
+  l.messages.push(userMessage);
+  save();
+  lessonView();
+  const box = $("#messages");
+  const bubble = document.createElement("div");
+  bubble.className = "message";
+  bubble.id = "typing";
+  bubble.innerHTML = '<div class="message-badge">✦</div><div class="message-body">Je regarde la photo <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div>';
+  box?.append(bubble);
+  if (box) box.scrollTop = box.scrollHeight;
+  try {
+    const imageData = await imageToDataUrl(file);
+    const history = l.messages.slice(-13, -1).map((m) => ({ role: m.role, content: m.text }));
+    const response = await fetch("/api/tutor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subject: s.name, lesson: l.title, grade: state.profile.grade, track: state.profile.track, mode: "chat", text: prompt, imageData, history }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Le professeur n’a pas pu lire cette photo.");
+    l.messages.push({ role: "assistant", text: data.answer, at: new Date().toISOString() });
+    if (l.status === "new") l.status = "learning";
+    save();
+    lessonView();
+  } catch (error) {
+    if (l.messages.at(-1) === userMessage) l.messages.pop();
+    save();
+    lessonView();
+    $("#chatInput").value = text;
+    chatImageFile = file;
+    refreshChatImageStatus();
+    toast(error.message || "La photo n’a pas pu être envoyée. Tu peux réessayer.");
+  } finally {
+    chatBusy = false;
+    const send = $("#chatForm .send-button");
+    if (send) send.disabled = false;
+  }
+}
+function setupImageTools() {
+  createProgramDialog();
+  const topActions = $(".top-actions");
+  if (topActions && !$("#programImportTrigger")) {
+    const trigger = document.createElement("button");
+    trigger.id = "programImportTrigger";
+    trigger.type = "button";
+    trigger.className = "button button-soft program-import-trigger";
+    trigger.dataset.action = "import-program";
+    trigger.setAttribute("aria-label", "Importer une photo de mon programme");
+    trigger.textContent = "▧ Importer mon programme";
+    topActions.prepend(trigger);
+  }
+  const observer = new MutationObserver(installChatAttachmentControl);
+  observer.observe(pageEl, { childList: true, subtree: true });
+  installChatAttachmentControl();
+  document.addEventListener("change", (event) => {
+    if (["programFile", "programCamera"].includes(event.target.id)) {
+      programImageFile = event.target.files?.[0] || null;
+      $("#programFileName").textContent = programImageFile ? `${programImageFile.name} · ${(programImageFile.size / 1024 / 1024).toFixed(1)} Mo` : "Aucune photo choisie.";
+      $("#programResults").hidden = true;
+      $("#analyzeProgramButton").hidden = false;
+    }
+    if (["chatImageFile", "chatCameraFile"].includes(event.target.id)) {
+      chatImageFile = event.target.files?.[0] || null;
+      const other = $(event.target.id === "chatImageFile" ? "#chatCameraFile" : "#chatImageFile");
+      if (other) other.value = "";
+      refreshChatImageStatus();
+    }
+  });
+  document.addEventListener("submit", (event) => {
+    if (event.target.id !== "chatForm" || !chatImageFile) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (chatBusy) return;
+    const input = $("#chatInput");
+    const text = input.value;
+    const file = chatImageFile;
+    chatImageFile = null;
+    input.value = "";
+    $("#chatImageFile").value = "";
+    $("#chatCameraFile").value = "";
+    refreshChatImageStatus();
+    askWithImage(text, file);
+  }, true);
+  document.addEventListener("click", (event) => {
+    const action = event.target.closest("[data-action]")?.dataset.action;
+    if (action === "import-program") openProgramDialog();
+    if (action === "close-program") closeProgramDialog();
+    if (action === "analyze-program") analyzeProgramPhoto();
+    if (action === "add-program-items") addProgramItems();
+    if (action === "remove-chat-image") {
+      chatImageFile = null;
+      $("#chatImageFile").value = "";
+      $("#chatCameraFile").value = "";
+      refreshChatImageStatus();
+    }
+  });
+}
+setupImageTools();
+
+function fillSchoolTrackOptions() {
+  const select = document.querySelector("#trackSelect");
+  if (!select || !window.PAM_SCHOOL_CATALOG) return;
+  const selectedClass = document.querySelector("#gradeSelect")?.value || "";
+  const cycle = window.PAM_SCHOOL_CATALOG.classes.find((item) => item.value === selectedClass)?.cycle || "Autre";
+  const previous = state.profile.track || select.value;
+  const options = window.PAM_SCHOOL_CATALOG.tracks;
+  select.innerHTML = '<option value="">Non précisé</option>' + options.map((item) => `<option value="${esc(item.value)}">${esc(item.value)}</option>`).join("");
+  select.value = options.some((item) => item.value === previous) ? previous : "";
+  const hint = document.querySelector("#trackHint");
+  const item = options.find((entry) => entry.value === select.value);
+  if (hint) hint.textContent = item ? `${item.status}. Le tuteur n’inventera pas de programme à partir de ce seul choix.` : "Le collège est un parcours commun; les séries de bac, qualifications CAP/BT et BTS sont distinctes.";
+}
+profileDialog = function () {
+  document.querySelector("#gradeSelect").value = state.profile.grade || "";
+  fillSchoolTrackOptions();
+  document.querySelector("#trackSelect").value = state.profile.track || "";
+  fillSchoolTrackOptions();
+  document.querySelector("#goalInput").value = state.goal || 3;
+  document.querySelector("#profileDialog").showModal();
+};
+saveProfile = function (e) {
+  e.preventDefault();
+  state.profile.grade = document.querySelector("#gradeSelect").value;
+  state.profile.track = document.querySelector("#trackSelect").value;
+  state.goal = Math.max(1, Math.min(20, Number(document.querySelector("#goalInput").value) || 3));
+  document.querySelector("#profileDialog").close(); save(); render(); toast("Préférences scolaires enregistrées sur cet appareil.");
+}
+document.querySelector("#gradeSelect")?.addEventListener("change", fillSchoolTrackOptions);
+document.querySelector("#trackSelect")?.addEventListener("change", fillSchoolTrackOptions);
+fillSchoolTrackOptions();
+document.querySelector("#profileForm")?.addEventListener("submit", (e) => { e.preventDefault(); e.stopImmediatePropagation(); saveProfile(e); }, true);
