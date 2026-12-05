@@ -64,7 +64,7 @@
       mascot.classList.add(`mascot-is-${mood}`);
     });
     document.querySelectorAll("[data-professor-state-text]").forEach((text) => {
-      text.textContent = labels[mood];
+      if (text.textContent !== labels[mood]) text.textContent = labels[mood];
     });
   }
 
