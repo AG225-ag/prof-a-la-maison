@@ -42,3 +42,7 @@ Avant toute édition du code applicatif, enregistrer les diagnostics JavaScript 
 - Lycée d’Enseignement Artistique d’Abidjan : https://lea-civ.net/
 - Google OAuth serveur et validation d’identité : https://developers.google.com/identity/protocols/oauth2/web-server et https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
 - Apple Sign in pour le Web : https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web/ et https://developer.apple.com/documentation/signinwithapple/authenticating-users-with-sign-in-with-apple
+
+
+## Identité visuelle dédiée (redesign demandé le 5 décembre 2026)
+L’interface doit évoquer un carnet de révision plutôt qu’un tableau de bord générique : fond papier ivoire légèrement réglé, titres de type édition scolaire, encre vert forêt et accents terracotta/or, marque en forme de cahier, accueil illustré comme une page de notes, repères de marge et cartes moins arrondies. Conserver le français simple, une densité lisible, les interactions clavier et l’adaptation mobile. Cette palette et ces motifs sont propres à Prof à la Maison; ne pas réintroduire un gabarit SaaS violet/navy générique.
