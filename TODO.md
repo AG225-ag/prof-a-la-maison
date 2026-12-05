@@ -23,6 +23,9 @@
 - [ ] L’application est en français, responsive, accessible au clavier et compréhensible par un élève débutant.
 - [ ] L’accueil explique comment commencer, avec un état vide utile quand aucune matière n’a encore été ajoutée.
 - [ ] L’interface distingue clairement matières, leçons, conversation et outils d’étude, et présente des états de chargement, d’erreur et de nouvel essai pour le tuteur IA.
+- [ ] L’interface se comporte visuellement comme une application d’étude plutôt que comme une page de présentation : navigation persistante par modules, barre d’application compacte, commandes principales faciles à trouver, écrans de travail focalisés et aucune grande bannière marketing.
+- [ ] Sur ordinateur, l’élève retrouve Accueil, Matières, Professeur et Progrès dans la navigation latérale; sur téléphone, ces quatre espaces restent disponibles dans une barre d’onglets fixe et l’action centrale « Ajouter » est accessible au pouce et respecte les zones de sécurité de l’écran.
+- [ ] L’accueil met immédiatement en avant la reprise d’une leçon, l’ajout d’une matière et l’import photo; l’espace Professeur permet de choisir une leçon et d’ouvrir sa séance. Import photo du programme, photo du chat, profil et objectifs restent accessibles dans leur contexte.
 
 ## Import du programme scolaire par photo
 - [ ] L’élève peut choisir une image ou prendre une photo de son programme; l’application extrait uniquement les noms de matières et les titres de leçons réellement lisibles, puis affiche les propositions modifiables et cochables avant de les ajouter.

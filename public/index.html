@@ -3,30 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f5f1">
-  <meta name="description" content="Ton professeur particulier, prêt à t’aider à comprendre chaque leçon.">
-  <title>Prof à la Maison — Ton espace pour apprendre</title>
+  <meta name="theme-color" content="#f7f4e8">
+  <meta name="description" content="Application d’étude : organise tes matières, révise avec un professeur particulier et importe ton programme en photo.">
+  <title>Prof à la Maison — Application d’étude</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/school-catalog.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar" aria-label="Navigation principale">
-    <a class="brand" href="#accueil"><span class="brand-mark"><i></i><i></i><i></i></span><span><strong>prof à la maison</strong><small>ton carnet de révision</small></span></a>
-    <div class="side-label">MON ESPACE</div>
-    <nav class="main-nav">
-      <button class="nav-link active" data-view="home"><span class="nav-icon">⌂</span>Vue d’ensemble</button>
-      <button class="nav-link" data-view="subjects"><span class="nav-icon">▤</span>Mes matières <span id="subjectCount" class="nav-count">0</span></button>
-      <button class="nav-link" data-view="goals"><span class="nav-icon">◷</span>Mes objectifs</button>
+  <aside class="sidebar" aria-label="Navigation de l’application">
+    <a class="brand" href="#accueil" data-view="home"><span class="brand-mark"><i></i><i></i><i></i></span><span><strong>prof à la maison</strong><small>ton carnet de révision</small></span></a>
+    <div class="side-label">ESPACE D’ÉTUDE</div>
+    <nav class="main-nav" aria-label="Espaces d’étude">
+      <button class="nav-link active" data-view="home"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span class="nav-label">Accueil</span></button>
+      <button class="nav-link" data-view="subjects"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 5.5v13A2.5 2.5 0 0 1 6.5 16H20M8 7h8M8 10h7"/></svg></span><span class="nav-label">Matières</span><span id="subjectCount" class="nav-count">0</span></button>
+      <button class="nav-quick-action" data-action="new-subject" aria-label="Ajouter une matière"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="nav-label">Ajouter</span></button>
+      <button class="nav-link" data-view="teacher"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 3v-3H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M7 9h10M7 13h7"/></svg></span><span class="nav-label">Professeur</span></button>
+      <button class="nav-link" data-view="goals"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M16 6h4v4"/></svg></span><span class="nav-label">Progrès</span></button>
     </nav>
-    <div class="side-section-head"><span>MES MATIÈRES</span><button class="mini-add" data-action="new-subject" aria-label="Ajouter une matière">+</button></div>
+    <div class="side-section-head"><span>MON PROGRAMME</span><button class="mini-add" data-action="new-subject" aria-label="Ajouter une matière">+</button></div>
     <div id="sideSubjects" class="side-subjects"></div><div class="sidebar-spacer"></div>
-    <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Ton espace, tes données</strong><p>Matières et messages sur cet appareil. Photos conservées en privé dans le projet.</p></div></div>
-    <button class="profile-button" data-action="profile"><span id="avatar" class="avatar">É</span><span class="profile-copy"><strong>Mon profil d’élève</strong><small id="gradeLabel">Niveau à préciser</small></span><span>···</span></button>
+    <div class="privacy-note"><span class="privacy-dot"></span><div><strong>Données sur cet appareil</strong><p>Matières et échanges restent ici. Les photos envoyées sont gardées en privé dans le projet.</p></div></div>
+    <button class="profile-button" data-action="profile"><span id="avatar" class="avatar">É</span><span class="profile-copy"><strong>Mon profil d’élève</strong><small id="gradeLabel">Niveau à préciser</small></span><span aria-hidden="true">···</span></button>
   </aside>
   <main class="main-area">
-    <header class="topbar"><div class="breadcrumbs"><span>Mon espace</span><b>/</b><strong id="pageTitle">Vue d’ensemble</strong></div><div class="top-actions"><span class="today-pill"><i></i>Prêt à apprendre</span><button class="icon-button" data-action="profile" aria-label="Réglages du profil">⚙</button></div></header>
+    <header class="topbar" aria-label="Barre de l’application"><div class="topbar-start"><span class="topbar-mark" aria-hidden="true"><i></i><i></i><i></i></span><div class="topbar-title"><small>PROF À LA MAISON</small><strong id="pageTitle">Accueil</strong></div></div><div class="top-actions"><button id="programImportTrigger" type="button" class="button button-soft program-import-trigger" data-action="import-program" aria-label="Importer mon programme en photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11H3V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Photo du programme</span></button><span class="today-pill"><i></i>Sur cet appareil</span><button class="icon-button profile-trigger" data-action="profile" aria-label="Ouvrir mon profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4L17 17.4a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9z"/></svg></button></div></header>
     <section id="page" class="page-content" aria-live="polite"></section>
   </main>
 </div>

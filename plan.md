@@ -27,10 +27,11 @@ Le tuteur demandera ou utilisera la classe exacte, le code/libellé choisi et le
 - `README.md` : documenter la configuration requise, les limites de synchronisation, le traitement privé/non supprimé automatiquement des photos et les sources scolaires.
 - `TODO.md` : porter les critères d’acceptation détaillés, sans marquer comme livrée une connexion fournisseur qui n’a pas été configurée et validée.
 
-L’interface existante, sobre et chaleureuse, est conservée; les nouvelles fonctions suivent ses composants et sa typographie plutôt qu’une refonte visuelle.
+L’interface doit fonctionner comme un espace d’étude d’application, pas comme une page de présentation : navigation persistante par modules, barre d’application compacte, outils principaux toujours repérables et écrans focalisés sans grand bandeau décoratif. Sur ordinateur, une barre latérale organise Accueil, Matières, Professeur et Progrès; sur téléphone, une barre d’onglets fixe reprend ces quatre espaces et place l’ajout de matière en action centrale, avec prise en compte des zones de sécurité. L’accueil donne la priorité à « reprendre ma leçon », à l’ajout d’une matière et à l’import photo; l’onglet Professeur liste les leçons et permet d’ouvrir leur séance. Les contrôles photo du programme, du chat, le profil et les objectifs restent accessibles dans leur contexte.
+
+La direction « carnet de révision » reste propre à la marque, mais sert maintenant de système d’interface d’application : panneaux de travail, commandes compactes, états actifs nets, typographie de carnet et palette ivoire/vert forêt/terracotta/or. Le design est responsive, tactile, navigable au clavier, et garde les couleurs à contraste suffisant; pas de tuiles décoratives de vitrine, pas de statistiques fictives, pas de page d’accueil marketing.
 
 ## Configuration et livraison
-
 Avant toute édition du code applicatif, enregistrer les diagnostics JavaScript WebDev requis. Configurer uniquement les identifiants nécessaires par le formulaire de secrets protégé, une fois l’origine HTTPS de l’application connue; ne jamais placer les valeurs dans `README.md`, Git ou le chat. Inspecter l’état WebDev après configuration et valider les chemins touchés. Le dépôt choisi doit être inspecté avant toute écriture; ne pas utiliser le flux Manus de changement de dépôt canonique pour adopter un dépôt existant. Conserver l’auto-publication désactivée et ne lancer aucune publication sans instruction explicite.
 
 ## Sources institutionnelles principales
