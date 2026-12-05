@@ -11,6 +11,15 @@
 - [ ] L’élève peut s’entraîner avec des questions ou exercices accompagnés de corrections et d’explications.
 - [ ] L’élève peut demander une fiche de révision ou un quiz pour la leçon choisie.
 
+## Professeur compagnon animé
+- [ ] Un hibou-professeur original, propre à Prof à la Maison et distinct du dessin de Duolingo, accompagne l’accueil et la conversation avec une apparence lisible sur ordinateur comme sur téléphone.
+- [ ] Le personnage réagit aux actions réelles : présence calme au repos, écoute lorsque l’élève écrit ou choisit une photo, réflexion pendant la requête IA, explication lorsque la réponse arrive et petite célébration lorsque l’élève marque une leçon comprise; les étiquettes d’état sont accessibles et les mouvements non essentiels sont réduits selon `prefers-reduced-motion`.
+
+## Dialogue pédagogique interactif
+- [ ] Pour une question, le tuteur répond clairement puis avance par étapes, avec des mots accessibles, un exemple et au plus une question de vérification à la fois; il laisse ensuite l’élève répondre et corrige ses erreurs avec douceur.
+- [ ] L’élève peut demander un indice sans recevoir immédiatement toute la solution; les modes quiz et exercice proposent une seule étape à la fois et attendent sa tentative avant la correction.
+- [ ] Le tuteur dit honnêtement quand le seul titre de la leçon ne suffit pas, demande un extrait ou une précision du cours et ne prétend jamais savoir ce qui n’a pas été fourni.
+
 ## Objectifs et progression
 - [ ] L’élève peut définir un objectif de révision et consulter une vue de sa progression par leçon.
 - [ ] La progression et l’état des leçons (à découvrir, en cours, révisées) évoluent au fil des séances, sans afficher de statistiques inventées.

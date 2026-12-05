@@ -642,3 +642,61 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Hibou-professeur original : animations de réaction courtes, jamais nécessaires à la compréhension. */
+.professor-mascot { display: inline-grid; place-items: center; flex: 0 0 auto; overflow: visible; pointer-events: none; }
+.mascot-header { width: 54px; height: 54px; }
+.mascot-home { width: 49px; height: 49px; }
+.owl-svg { width: 100%; height: 100%; overflow: visible; }
+.owl-float { transform-origin: 60px 104px; animation: owl-breathe 3.4s ease-in-out infinite; }
+.owl-shadow { transform-origin: 60px 107px; animation: owl-shadow 3.4s ease-in-out infinite; }
+.owl-head { transform-origin: 60px 52px; }
+.owl-wing-left, .owl-wing-right { transform-box: fill-box; transition: transform .22s ease; }
+.owl-lid { transform-box: fill-box; transform-origin: center; transform: scaleY(0); }
+.owl-beak-open { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; }
+.owl-thought, .owl-stars { opacity: 0; transform-box: fill-box; transform-origin: center; }
+.mascot-is-idle .owl-lid-left { animation: owl-blink 5.2s ease-in-out infinite; }
+.mascot-is-idle .owl-lid-right { animation: owl-blink 5.2s ease-in-out .025s infinite; }
+.mascot-is-listening .owl-head { animation: owl-listen 1.25s ease-in-out infinite alternate; }
+.mascot-is-listening .owl-wing-right { animation: owl-listen-wing .78s ease-in-out infinite alternate; }
+.mascot-is-thinking .owl-head { animation: owl-think .85s ease-in-out infinite alternate; }
+.mascot-is-thinking .owl-thought { opacity: .95; animation: owl-thought 1.1s ease-in-out infinite alternate; }
+.mascot-is-explaining .owl-beak { opacity: 0; }
+.mascot-is-explaining .owl-beak-open { opacity: 1; animation: owl-speak .25s ease-in-out infinite alternate; }
+.mascot-is-explaining .owl-wing-left { animation: owl-teach 1s ease-in-out infinite alternate; }
+.mascot-is-celebrating .owl-float { animation: owl-cheer .48s ease-in-out 3; }
+.mascot-is-celebrating .owl-stars { opacity: 1; animation: owl-sparkle .7s ease-in-out 3; }
+.mascot-is-celebrating .owl-wing-left { animation: owl-wave .4s ease-in-out 4 alternate; }
+@keyframes owl-breathe { 0%,100% { transform: translateY(0) rotate(-.6deg); } 50% { transform: translateY(-2px) rotate(.6deg); } }
+@keyframes owl-shadow { 0%,100% { transform: scaleX(1); opacity: .18; } 50% { transform: scaleX(.9); opacity: .12; } }
+@keyframes owl-blink { 0%,92%,100% { transform: scaleY(0); } 94%,97% { transform: scaleY(1); } }
+@keyframes owl-listen { from { transform: rotate(-3deg); } to { transform: rotate(2deg); } }
+@keyframes owl-listen-wing { from { transform: rotate(-4deg); } to { transform: rotate(9deg); } }
+@keyframes owl-think { from { transform: rotate(2deg) translateY(0); } to { transform: rotate(7deg) translateY(-1px); } }
+@keyframes owl-thought { from { transform: translateY(2px); } to { transform: translateY(-3px); } }
+@keyframes owl-speak { from { transform: scaleY(.55); } to { transform: scaleY(1); } }
+@keyframes owl-teach { from { transform: rotate(-3deg); } to { transform: rotate(6deg); } }
+@keyframes owl-cheer { 0%,100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-6px) rotate(-5deg); } }
+@keyframes owl-sparkle { 0%,100% { transform: scale(.65) rotate(-10deg); } 50% { transform: scale(1.12) rotate(8deg); } }
+@keyframes owl-wave { from { transform: rotate(-8deg); } to { transform: rotate(12deg); } }
+.teacher-avatar-host { width: 54px; height: 54px; flex: 0 0 54px; overflow: visible; padding: 0; border-radius: 0; background: transparent; }
+.teacher-avatar-host .professor-mascot { width: 54px; height: 54px; }
+.home-professor { display: flex; align-items: center; gap: 8px; margin: 0 7px 9px 0; }
+.home-professor-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.home-professor-copy strong { color: #315642; font: 600 11px Georgia, "Times New Roman", serif; }
+.home-professor-copy small { color: #68776b; font-size: 8px; line-height: 1.35; }
+.chat-title small[data-professor-state-text] { display: inline-flex; align-items: center; gap: 5px; }
+.chat-title small[data-professor-state-text]::before { content: ""; width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: #74945d; }
+.hint-chip { color: #8b573d; background: #faf2e2; border-color: #ead8b4; }
+.hint-chip:hover { border-color: #d6b675; background: #f7edda; }
+@media (max-width: 680px) {
+  .mascot-header, .teacher-avatar-host, .teacher-avatar-host .professor-mascot { width: 47px; height: 47px; flex-basis: 47px; }
+  .mascot-home { width: 42px; height: 42px; }
+  .home-professor { gap: 6px; margin-bottom: 6px; }
+  .home-professor-copy strong { font-size: 10px; }
+  .home-professor-copy small { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .professor-mascot *, .professor-mascot *::before, .professor-mascot *::after { animation: none !important; transition: none !important; }
+}

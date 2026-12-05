@@ -34,6 +34,11 @@ La direction « carnet de révision » reste propre à la marque, mais sert main
 ## Configuration et livraison
 Avant toute édition du code applicatif, enregistrer les diagnostics JavaScript WebDev requis. Configurer uniquement les identifiants nécessaires par le formulaire de secrets protégé, une fois l’origine HTTPS de l’application connue; ne jamais placer les valeurs dans `README.md`, Git ou le chat. Inspecter l’état WebDev après configuration et valider les chemins touchés. Le dépôt choisi doit être inspecté avant toute écriture; ne pas utiliser le flux Manus de changement de dépôt canonique pour adopter un dépôt existant. Conserver l’auto-publication désactivée et ne lancer aucune publication sans instruction explicite.
 
+## Professeur compagnon animé et méthode pédagogique
+Le professeur est accompagné d’un hibou-professeur original, dessiné en SVG dans la palette ivoire, vert forêt, terracotta et or de l’application. Sa silhouette, ses accessoires et son visage lui donnent une identité propre; il ne reprend pas le dessin de Duo ni les éléments distinctifs de Duolingo. Le même personnage, compact sur téléphone, se décline en états « présent », « à l’écoute », « réflexion », « explication » et « bravo ». Les mouvements sont courts et décoratifs, les états restent compréhensibles au lecteur d’écran, et `prefers-reduced-motion` supprime les mouvements non essentiels.
+
+Dans `public/professeur.js`, le personnage accompagne l’accueil et l’entête du chat; les états sont raccordés aux actions réelles de l’élève et aux requêtes du tuteur, sans inventer d’émotions ou de résultats. Dans `public/styles.css`, les animations restent légères et non bloquantes. Dans `server.mjs`, les consignes du tuteur privilégient une explication courte par étapes, une seule question de vérification à la fois, des retours encourageants sans jugement, des indices sans révéler trop tôt une solution et un temps d’essai pour l’élève. Les modes exercice et quiz continuent à attendre la tentative avant de corriger.
+
 ## Sources institutionnelles principales
 
 - MENA, organisation de l’enseignement : https://www.education.gouv.ci/index.php/Reseaux/enseignement
