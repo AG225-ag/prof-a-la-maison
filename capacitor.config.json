@@ -1,0 +1,9 @@
+{
+  "appId": "com.profalamaison.app",
+  "appName": "Prof à la Maison",
+  "webDir": "public",
+  "server": {
+    "androidScheme": "https",
+    "iosScheme": "https"
+  }
+}
