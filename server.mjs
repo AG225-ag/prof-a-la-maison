@@ -59,6 +59,15 @@ function platform() {
   const manusUrl = process.env.MANUS_API_URL;
   const manusKey = process.env.MANUS_API_KEY;
   if (manusUrl && manusKey) return { provider: "manus", url: manusUrl.replace(/\/+$/, ""), key: manusKey };
+  const geminiKey = process.env.GEMINI_API_KEY;
+  if (geminiKey) {
+    return {
+      provider: "openai",
+      url: "https://generativelanguage.googleapis.com/v1beta/openai",
+      key: geminiKey,
+      model: process.env.GEMINI_MODEL || process.env.OPENAI_MODEL || "gemini-2.5-flash"
+    };
+  }
   const openaiKey = process.env.OPENAI_API_KEY;
   if (openaiKey) {
     const openaiUrl = (process.env.OPENAI_BASE_URL || "https://api.openai.com").replace(/\/+$/, "");
@@ -67,7 +76,11 @@ function platform() {
   throw Object.assign(new Error("Le service d’IA n’est pas encore configuré sur ce serveur."), { status: 503 });
 }
 function aiConfigured() {
-  return Boolean((process.env.MANUS_API_URL && process.env.MANUS_API_KEY) || process.env.OPENAI_API_KEY);
+  return Boolean((process.env.MANUS_API_URL && process.env.MANUS_API_KEY) || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
+}
+function chatCompletionsUrl(baseUrl) {
+  const clean = baseUrl.replace(/\/+$/, "");
+  return /\/(v1|openai)$/i.test(clean) ? `${clean}/chat/completions` : `${clean}/v1/chat/completions`;
 }
 function enterAiCall() {
   const now = Date.now();
@@ -171,7 +184,7 @@ async function tutor(req, res) {
       if (!last || last.role !== "user") { last = { role: "user", content: prompt }; messages.push(last); }
       last.content = [{ type: "text", text: typeof last.content === "string" ? last.content : prompt }, { type: "image_url", image_url: { url: imageUrl, detail: "high" } }];
     }
-    const response = await fetch(`${url}/v1/chat/completions`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, messages }), signal: AbortSignal.timeout(45000) });
+    const response = await fetch(chatCompletionsUrl(url), { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify({ model, messages }), signal: AbortSignal.timeout(45000) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result?.error) return json(res, 502, { error: "Le professeur IA n’a pas pu répondre. Vérifie que la photo est lisible, puis réessaie." });
     const answer = contentText(result?.choices?.[0]?.message?.content);
@@ -220,7 +233,7 @@ async function importProgram(req, res) {
     ];
     const payload = { model: model.id, messages };
     if (model.capabilities?.supports_response_format_json_schema === true) payload.response_format = { type: "json_schema", json_schema: { name: "school_program", strict: true, schema } };
-    const response = await fetch(`${url}/v1/chat/completions`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(45000) });
+    const response = await fetch(chatCompletionsUrl(url), { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(45000) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || result?.error) return json(res, 502, { error: "La photo n’a pas pu être lue. Essaie une photo plus nette et bien éclairée." });
     let extracted;
