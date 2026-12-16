@@ -26,6 +26,26 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Set Owl App Icon for Android
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import os, shutil
+          from PIL import Image
+          src = Image.open("public/icons/icon-512.png").convert("RGBA")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          res = "android/app/src/main/res"
+          anydpi = os.path.join(res, "mipmap-anydpi-v26")
+          if os.path.isdir(anydpi):
+            shutil.rmtree(anydpi)
+          for dpi, px in sizes.items():
+            d = os.path.join(res, f"mipmap-{dpi}")
+            os.makedirs(d, exist_ok=True)
+            img = src.resize((px, px), Image.Resampling.LANCZOS)
+            img.save(os.path.join(d, "ic_launcher.png"))
+            img.save(os.path.join(d, "ic_launcher_round.png"))
+          EOF
+
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug

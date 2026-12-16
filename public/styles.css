@@ -902,3 +902,35 @@ button.status-pill.done { border-color: #c2dccb; }
     font-size: 9px;
   }
 }
+
+/* Mascotte hibou comme identité complète (logo, profil, badges de chat). */
+.brand-mark-owl, .topbar-mark-owl {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid #e7c270;
+  border-radius: 10px;
+  background: #234537;
+}
+.brand-owl-img, .topbar-owl-img, .avatar-owl img, .profile-context-owl img, .owl-badge-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+.avatar-owl, .profile-context-owl {
+  padding: 0;
+  overflow: hidden;
+  border: 1.5px solid #e7c270;
+  background: #234537;
+}
+.message-badge-owl {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  overflow: visible;
+}
+.mascot-badge {
+  width: 32px;
+  height: 32px;
+}

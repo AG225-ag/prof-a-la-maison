@@ -172,7 +172,6 @@ function side() {
     .join("");
   const profileLabel = [state.profile.grade, state.profile.track].filter(Boolean).join(" · ") || "Niveau à préciser";
   $("#gradeLabel").textContent = profileLabel;
-  $("#avatar").textContent = state.profile.grade?.charAt(0) || "É";
   const active = page === "lesson" ? "teacher" : page;
   document.querySelectorAll(".nav-link[data-view]").forEach((link) => {
     const isActive = link.dataset.view === active;
@@ -211,7 +210,7 @@ function homeView() {
   pageEl.innerHTML = `<div class="home-screen">
     <header class="home-intro">
       <div><div class="eyebrow">TON ESPACE D’ÉTUDE</div><h1>${hello}, on s’y met ?</h1><p>Choisis ta leçon. Le professeur t’accompagne pas à pas.</p></div>
-      <button class="profile-context" data-action="profile"><span class="profile-context-mark">${esc(state.profile.grade?.charAt(0) || "É")}</span><span><small>MON PARCOURS</small><strong>${esc(profileLine)}</strong></span><span class="profile-context-arrow" aria-hidden="true">›</span></button>
+      <button class="profile-context" data-action="profile"><span class="profile-context-mark profile-context-owl"><img src="/icons/icon.svg" alt=""></span><span><small>MON PARCOURS</small><strong>${esc(profileLine)}</strong></span><span class="profile-context-arrow" aria-hidden="true">›</span></button>
     </header>
     <section class="resume-panel">
       <div class="resume-gutter" aria-hidden="true"><span>01</span><span>02</span><span>03</span></div>
@@ -361,8 +360,13 @@ function messageHtml(m, idx) {
   const copyBtn = !isUser
     ? `<button type="button" class="copy-msg-btn" data-action="copy-msg" data-msg-index="${idx}" aria-label="Copier cette réponse">Copier</button>`
     : "";
+  const badgeHtml = isUser
+    ? "É"
+    : window.PAM_PROFESSEUR?.markup
+      ? window.PAM_PROFESSEUR.markup("badge")
+      : `<img src="/icons/icon.svg" alt="" class="owl-badge-img">`;
   return `<div class="message ${isUser ? "user" : "assistant"}">
-    <div class="message-badge" aria-hidden="true">${isUser ? "É" : "✦"}</div>
+    <div class="message-badge ${isUser ? "" : "message-badge-owl"}" aria-hidden="true">${badgeHtml}</div>
     <div class="message-content">
       <div class="message-body">${isUser ? `<p>${esc(m.text).replace(/\n/g, "<br>")}</p>` : md(m.text)}</div>
       <div class="message-meta-row"><span class="message-time">${isUser ? "Toi" : "Ton professeur"} · ${timeStr}</span>${copyBtn}</div>
@@ -421,9 +425,12 @@ function lessonView() {
   }
   const { s, l } = f;
   const history = l.messages || [];
+  const introBadge = window.PAM_PROFESSEUR?.markup
+    ? window.PAM_PROFESSEUR.markup("badge")
+    : `<img src="/icons/icon.svg" alt="" class="owl-badge-img">`;
   const intro = history.length
     ? ""
-    : `<div class="message assistant"><div class="message-badge" aria-hidden="true">✦</div><div class="message-content"><div class="message-body"><p>Bonjour ! On va explorer <strong>${esc(l.title)}</strong> ensemble.</p><p>Je ne connais pour l’instant que le titre de ta leçon. Dis-moi ce que tu aimerais comprendre; je t’expliquerai pas à pas. Tu peux préciser ce qui est écrit dans ton cahier ou joindre une photo.</p></div><div class="message-meta-row"><span class="message-time">Ton professeur · maintenant</span></div></div></div>`;
+    : `<div class="message assistant"><div class="message-badge message-badge-owl" aria-hidden="true">${introBadge}</div><div class="message-content"><div class="message-body"><p>Bonjour ! On va explorer <strong>${esc(l.title)}</strong> ensemble.</p><p>Je ne connais pour l’instant que le titre de ta leçon. Dis-moi ce que tu aimerais comprendre; je t’expliquerai pas à pas. Tu peux préciser ce qui est écrit dans ton cahier ou joindre une photo.</p></div><div class="message-meta-row"><span class="message-time">Ton professeur · maintenant</span></div></div></div>`;
 
   const hasError = lastFailedChat && lastFailedChat.lessonId === l.id;
   const errorCard = hasError
@@ -712,7 +719,8 @@ async function ask(mode, text = "") {
   const bubble = document.createElement("div");
   bubble.className = "message assistant";
   bubble.id = "typing";
-  bubble.innerHTML = '<div class="message-badge" aria-hidden="true">✦</div><div class="message-content"><div class="message-body">Je prépare une explication <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div></div>';
+  const typingBadge = window.PAM_PROFESSEUR?.markup ? window.PAM_PROFESSEUR.markup("badge") : `<img src="/icons/icon.svg" alt="" class="owl-badge-img">`;
+  bubble.innerHTML = `<div class="message-badge message-badge-owl" aria-hidden="true">${typingBadge}</div><div class="message-content"><div class="message-body">Je prépare une explication <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div></div>`;
   box?.append(bubble);
   if (box) box.scrollTop = box.scrollHeight;
 
@@ -768,7 +776,8 @@ async function askWithImage(text, file) {
   const bubble = document.createElement("div");
   bubble.className = "message assistant";
   bubble.id = "typing";
-  bubble.innerHTML = '<div class="message-badge" aria-hidden="true">✦</div><div class="message-content"><div class="message-body">Je regarde la photo <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div></div>';
+  const typingBadge = window.PAM_PROFESSEUR?.markup ? window.PAM_PROFESSEUR.markup("badge") : `<img src="/icons/icon.svg" alt="" class="owl-badge-img">`;
+  bubble.innerHTML = `<div class="message-badge message-badge-owl" aria-hidden="true">${typingBadge}</div><div class="message-content"><div class="message-body">Je regarde la photo <span class="loading-dot"></span><span class="loading-dot"></span><span class="loading-dot"></span></div></div>`;
   box?.append(bubble);
   if (box) box.scrollTop = box.scrollHeight;
 
