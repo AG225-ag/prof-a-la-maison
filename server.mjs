@@ -24,8 +24,9 @@ function corsHeaders(req) {
   if (defaults.includes(origin) || extra.includes(origin) || extra.includes("*")) {
     return {
       "Access-Control-Allow-Origin": origin,
-      "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+      "Access-Control-Allow-Methods": "GET,POST,PUT,OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type",
+      "Access-Control-Allow-Credentials": "true",
       "Vary": "Origin"
     };
   }
@@ -247,9 +248,67 @@ async function importProgram(req, res) {
     return json(res, status, { error: message });
   } finally { leaveAiCall(); }
 }
+const adminState = {
+  usage: { requests: 0, tokensIn: 0, tokensOut: 0, documents: 0, searches: 0, cost: 0, currency: "XOF", errors: 0, blocked: 0 },
+  policy: null,
+  content: {},
+  transactions: [],
+  fees: [],
+  paycountries: [],
+  ai: { paused: false, perms: {}, events: [], tasks: [], recommendations: [] },
+  multiai: { providers: [], usage: {}, history: [] }
+};
+async function handleAdmin(req, res, url) {
+  const p = url.pathname;
+  if (req.method === "GET" && p === "/admin/usage") return json(res, 200, adminState.usage, req);
+  if (req.method === "GET" && p === "/admin/transactions") return json(res, 200, { items: adminState.transactions }, req);
+  if (req.method === "GET" && p === "/admin/ai/state") return json(res, 200, adminState.ai, req);
+  if (req.method === "GET" && p === "/admin/multiai") return json(res, 200, adminState.multiai, req);
+  const body = await readBody(req).catch(() => ({}));
+  if (req.method === "PUT" && p === "/admin/policy") { adminState.policy = body; return json(res, 200, { ok: true }, req); }
+  if (req.method === "PUT" && p === "/admin/content") {
+    if (body?.collection) adminState.content[body.collection] = body.items || [];
+    return json(res, 200, { ok: true, version: Date.now() }, req);
+  }
+  if (req.method === "PUT" && p === "/admin/fees") { adminState.fees = body?.rates || []; return json(res, 200, { ok: true }, req); }
+  if (req.method === "PUT" && p === "/admin/paycountries") { adminState.paycountries = body?.countries || []; return json(res, 200, { ok: true }, req); }
+  if (req.method === "PUT" && p === "/admin/ai/permissions") {
+    adminState.ai.paused = Boolean(body?.paused);
+    adminState.ai.perms = body?.perms || adminState.ai.perms;
+    return json(res, 200, { ok: true }, req);
+  }
+  if (req.method === "POST" && p === "/providers/test") {
+    return json(res, 200, { ok: aiConfigured(), message: aiConfigured() ? "Serveur IA prêt." : "Configurez GEMINI_API_KEY ou OPENAI_API_KEY sur le serveur." }, req);
+  }
+  if (req.method === "POST" && (p === "/admin/ai/chat" || p === "/admin/exercise")) {
+    if (!enterAiCall()) return json(res, 429, { error: { message: "Trop de requêtes." } }, req);
+    try {
+      const cfg = platform();
+      const model = cfg.provider === "openai" ? cfg.model : await modelId(cfg.url, cfg.key);
+      const userPrompt = p === "/admin/exercise"
+        ? `Niveau: ${short(body.level, 60)}, Pays: ${short(body.country, 60)}. Question: ${short(body.question, 2500)}`
+        : short(body.message, 2500);
+      const response = await fetch(chatCompletionsUrl(cfg.url), {
+        method: "POST",
+        headers: { Authorization: `Bearer ${cfg.key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages: [{ role: "system", content: "Tu es l'assistant administrateur PROFIA. Réponds en français clair et précis." }, { role: "user", content: userPrompt }] }),
+        signal: AbortSignal.timeout(45000)
+      });
+      const result = await response.json().catch(() => ({}));
+      const text = contentText(result?.choices?.[0]?.message?.content).trim();
+      if (!response.ok || !text) return json(res, 502, { error: { message: "Réponse IA indisponible." } }, req);
+      adminState.usage.requests += 1;
+      return json(res, 200, p === "/admin/exercise" ? { answer: text } : { reply: text }, req);
+    } catch (error) {
+      return json(res, error.status || 502, { error: { message: error.message || "Erreur IA." } }, req);
+    } finally { leaveAiCall(); }
+  }
+  if (req.method === "POST" && p.startsWith("/admin/multiai")) return json(res, 200, { ok: true }, req);
+  return json(res, 404, { error: { message: "Route admin introuvable." } }, req);
+}
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
-  if (req.method === "OPTIONS" && url.pathname.startsWith("/api/")) {
+  if (req.method === "OPTIONS" && (url.pathname.startsWith("/api/") || url.pathname.startsWith("/admin/") || url.pathname === "/providers/test")) {
     res.writeHead(204, corsHeaders(req));
     return res.end();
   }
@@ -259,10 +318,17 @@ const server = http.createServer(async (req, res) => {
   }
   if (req.method === "POST" && url.pathname === "/api/tutor") return tutor(req, res);
   if (req.method === "POST" && url.pathname === "/api/import-program") return importProgram(req, res);
+  if (url.pathname.startsWith("/admin/") || url.pathname === "/providers/test") return handleAdmin(req, res, url);
   if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "Route introuvable." }, req);
   if (req.method !== "GET" && req.method !== "HEAD") return json(res, 405, { error: "Méthode non autorisée." });
   let requested;
-  try { requested = decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname); } catch { return json(res, 400, { error: "Chemin invalide." }); }
+  try {
+    let p = url.pathname;
+    if (p === "/") p = "/index.html";
+    else if (p === "/admin" || p === "/admin/") p = "/admin.html";
+    else if (p === "/profia.webmanifest") p = "/manifest.webmanifest";
+    requested = decodeURIComponent(p);
+  } catch { return json(res, 400, { error: "Chemin invalide." }); }
   const file = path.resolve(publicDir, `.${requested}`);
   if (!file.startsWith(`${publicDir}${path.sep}`)) return json(res, 403, { error: "Accès refusé." });
   try {

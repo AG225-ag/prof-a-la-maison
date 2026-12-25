@@ -1,6 +1,6 @@
 {
-  "appId": "com.profalamaison.app",
-  "appName": "Prof à la Maison",
+  "appId": "com.profia.app",
+  "appName": "PROFIA",
   "webDir": "public",
   "server": {
     "androidScheme": "https",

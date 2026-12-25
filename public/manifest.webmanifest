@@ -1,6 +1,6 @@
 {
-  "name": "Prof à la Maison",
-  "short_name": "Prof Maison",
+  "name": "PROFIA — Application d’étude",
+  "short_name": "PROFIA",
   "description": "Application d’étude : organise tes matières, révise avec un professeur particulier et importe ton programme en photo.",
   "lang": "fr",
   "start_url": "/",
