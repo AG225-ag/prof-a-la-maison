@@ -98,14 +98,14 @@ plans:[['PROFIA Gratuit',0,50,'Leçons de base',0],['PROFIA Basique',1000,200,'T
 payments:[],
 google:[],
 notifs:[],
-admins:[{id:1,name:'Christian',email:'',role:'Super administrateur',status:'Actif'}],
+admins:[],
 logs:[],
 aitasks:[],
 queue:[],
 chat:[],cur:'',weeks:[],
 cfg:{provider:'À choisir (côté serveur)',model:'',web:'Désactivée',pdf:'Désactivée',vision:'Désactivée',quota:'200',cost:'20000',inst:'Produire un contenu original, adapté au programme, avec sources citées. Ne jamais recopier une page. Toujours soumettre à validation humaine.'},
 set:{name:'PROFIA',lang:'Français',cur:'F CFA',pay:['Wave','Orange Money','MTN MoMo']}});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.seq)S=seed();
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.seq)S=seed();if(Array.isArray(S.admins)&&!S.me?.name){S.admins=S.admins.filter(a=>!(a.id===1&&a.name==='Christian'&&!a.email))}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem('profia_cours_admin',JSON.stringify(coursEleves()))}catch(e){}};
 /* Leçons publiées, dans le format que lit Profia (site élève). */
 const coursEleves=()=>{const m={};S.lessons.filter(l=>l.status==='Publiée').forEach(l=>(m[l.subject||'Général']=m[l.subject||'Général']||[]).push({title:l.title,chapter:l.chapter,level:l.level,content:l.content,status:'publié'}));return{subjects:Object.entries(m).map(([name,lessons])=>({name,lessons}))}};
@@ -708,10 +708,10 @@ const st=document.createElement('style');st.textContent='.fc-v{display:flex;flex
 let pret=0;new MutationObserver(()=>{if(!pret)pret=requestAnimationFrame(()=>{pret=0;document.querySelectorAll('.fiche-f[data-fc]:not([data-ok])').forEach(monte)})}).observe(document.documentElement,{childList:true,subtree:true});
 return{retient,retrouve,garde,pages,analyse,numerote,place,toiles,pdf,propre,html:c=>'<div class="piece fiche-f" data-fc="'+encodeURIComponent(c.trim())+'"></div>'}})();
 /* Administrateur connecté : nom et photo utilisés partout (menu, discussion, IA, journal). */
-const moi=()=>String(S.me&&S.me.name||S.admins&&S.admins[0]&&S.admins[0].name||'Administrateur').replace(/\s+/g,' ').trim().slice(0,40);
-const moiAv=p=>{p=p===undefined?S.me&&S.me.photo:p;return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p||'')?`<img src="${p}" alt="">`:esc(([...moi()][0]||'A').toUpperCase())};
-const moiPose=()=>{$('#meb .av').innerHTML=moiAv();$('#meb b').textContent=moi()};
-const lg=a=>{S.logs.unshift({id:++S.seq,who:moi(),a,date:today()+' '+new Date().toTimeString().slice(0,5)});save()};
+const moi=()=>String(S.me&&S.me.name||S.admins&&S.admins[0]&&S.admins[0].name||'').replace(/\s+/g,' ').trim().slice(0,40);
+const moiAv=p=>{p=p===undefined?S.me&&S.me.photo:p;return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p||'')?`<img src="${p}" alt="">`:esc(([...moi()][0]||'?').toUpperCase())};
+const moiPose=()=>{$('#meb .av').innerHTML=moiAv();$('#meb b').textContent=moi()||'Non connecté';$('#meb small').textContent=moi()?'Administrateur':'Se connecter'};
+const lg=a=>{S.logs.unshift({id:++S.seq,who:moi()||'Visiteur',a,date:today()+' '+new Date().toTimeString().slice(0,5)});save()};
 function toast(m){const t=$('#toast');t.textContent=m;t.className='on';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',3200)}
 const need=()=>toast('Nécessite la connexion du backend / service réel — pas encore disponible dans cette version.');
 const pc=v=>/^(Actif|Publi|Valid|Pay|Admin|Super|Termin|Envoy)/i.test(v)?'g':/(Suspen|corriger|chec|Erreur|Révoq|Annul|Inactif)/i.test(v)?'r':/(attente|prépa|Brouillon|cours|Génération|Recherche|pause|file|Planifi|vérifier)/i.test(v)?'y':'n';
@@ -772,7 +772,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-
  if(t.dataset.go)return go(t.dataset.go);if('x' in t.dataset)return close();if(t.dataset.pg!=null){const k=cur==='aiconfig'?'aitasks':cur;P[k].p=+t.dataset.pg;return draw(k)}
  if(t.dataset.a)return A[t.dataset.a](t.dataset.k,t.dataset.id);
  if(t.id==='burger'||t.id==='ov'){$('#side').classList.toggle('open');return $('#ov').classList.toggle('on')}
- if(t.id==='out')return toast('Déconnexion : disponible avec l’authentification réelle (backend).');
+ if(t.id==='out'){S.me=null;save();moiPose();return toast('Déconnecté.')}
  if(t.id==='bell'){bub(t,'<h3 class="serif" style="margin:0 0 8px">Notifications</h3>'+S.notifs.map(n=>`<div class="act"><span style="flex:1">${esc(n.title)}<small>${esc(n.aud)} · ${esc(n.date)}</small></span>${tag(n.status)}</div>`).join(''),'r');S.notifs.forEach(n=>n.read=true);save();return nav()}
  const ed=$('#ed');if(!ed)return;
  if(t.id==='undo'&&HI>0)ed.value=H[--HI];if(t.id==='redo'&&HI<H.length-1)ed.value=H[++HI];
@@ -2547,7 +2547,7 @@ document.addEventListener('change',e=>{if(e.target.id!=='moi_file'||!e.target.fi
 i.onload=()=>{const c=document.createElement('canvas'),n=Math.min(i.width,i.height),x=c.getContext('2d');c.width=c.height=192;x.fillStyle='#fff';x.fillRect(0,0,192,192);x.drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,192,192);URL.revokeObjectURL(u);photo=c.toDataURL('image/jpeg',.85);if($('.moi-av'))vue()};
 i.onerror=()=>{URL.revokeObjectURL(u);toast('Cette image ne peut pas être lue. Choisissez une photo JPG ou PNG.')};i.src=u;e.target.value=''});
 document.addEventListener('submit',e=>{if(e.target.id!=='moi_f')return;e.preventDefault();const n=$('#moi_n').value.replace(/\s+/g,' ').trim();if(!n){$('#moi_n').focus();return toast('Indiquez votre nom d’administrateur.')}
-S.me={name:n,photo};if(S.admins[0])S.admins[0].name=n;lg('A modifié son profil');save();moiPose();close();if(cur==='disc'||cur==='admins')go(cur);toast('Profil enregistré')});
+S.me={name:n,photo};if(S.admins[0])S.admins[0].name=n;else S.admins.push({id:++S.seq,name:n,email:'',role:'Super administrateur',status:'Actif'});lg('A modifié son profil');save();moiPose();close();if(cur==='disc'||cur==='admins')go(cur);toast('Profil enregistré')});
 moiPose();
 window.cleOutils={idee,equipeDe,RES,lire,nouvelle,nomSrv,ETUDES,besoinWeb,webActif,webOk,concerte,pretes,repond,ask,page,liste:()=>read().liste.map(({key,...f})=>f)};
 /* Discussion du centre IA */
