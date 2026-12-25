@@ -1265,16 +1265,31 @@ fetch(apiUrl("/api/health"))
 
 const apkBtn = $("#apkFloatingBtn");
 if (apkBtn) {
-  apkBtn.href = apiUrl("/downloads/prof-a-la-maison.apk");
-  apkBtn.addEventListener("click", (e) => {
-    if (apkAvailable) return;
-    e.preventDefault();
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.catch(() => {});
-      deferredInstallPrompt = null;
-      return;
-    }
-    toast("APK non encore déposé : génère-le via GitHub Actions ou place-le dans public/downloads/prof-a-la-maison.apk.");
-  });
+  const isStandalone =
+    window.matchMedia?.("(display-mode: standalone)")?.matches ||
+    window.navigator.standalone === true ||
+    Boolean(window.Capacitor?.isNativePlatform?.());
+  if (isStandalone || localStorage.getItem("pam-apk-downloaded") === "1") {
+    apkBtn.remove();
+  } else {
+    apkBtn.href = apiUrl("/downloads/prof-a-la-maison.apk");
+    apkBtn.addEventListener("click", (e) => {
+      try {
+        localStorage.setItem("pam-apk-downloaded", "1");
+      } catch {}
+      if (apkAvailable) {
+        setTimeout(() => apkBtn.remove(), 300);
+        return;
+      }
+      e.preventDefault();
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.catch(() => {});
+        deferredInstallPrompt = null;
+        apkBtn.remove();
+        return;
+      }
+      toast("APK non encore déposé : génère-le via GitHub Actions ou place-le dans public/downloads/prof-a-la-maison.apk.");
+    });
+  }
 }
